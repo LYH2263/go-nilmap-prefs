@@ -7,8 +7,12 @@ type Store struct {
 func New() *Store { return &Store{ns: map[string]map[string]string{}} }
 
 func (s *Store) Set(namespace, key, val string) {
-	// BUG: inner map never created
-	s.ns[namespace][key] = val
+	m, ok := s.ns[namespace]
+	if !ok {
+		m = make(map[string]string)
+		s.ns[namespace] = m
+	}
+	m[key] = val
 }
 
 func (s *Store) Get(namespace, key string) (string, bool) {
